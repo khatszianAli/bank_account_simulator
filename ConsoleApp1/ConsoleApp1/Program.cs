@@ -9,15 +9,18 @@ class Program
         Bank myBank = new Bank();
         string userCardNumber;
         string userCvv;
+        var checker = (string x)=> x.All(char.IsDigit);
         
         while (true)
         {
             Console.WriteLine("Введите номер карты: ");
             userCardNumber = Console.ReadLine();
             
-            if(!myBank.CheckValidCardNumber(userCardNumber)) Console.WriteLine("Не вверный формат карты");
-            else
-            {
+            while (string.IsNullOrEmpty(userCardNumber) || !myBank.CheckValidCardNumber(userCardNumber)){ 
+                Console.WriteLine("Введите корректный номер карты");
+                userCardNumber = Console.ReadLine();
+            }
+            
                 Console.WriteLine("Введите номер cvv: ");
                 userCvv = Console.ReadLine();
                 if (!myBank.CheckValidCvv(userCvv))
@@ -25,55 +28,83 @@ class Program
                     Console.WriteLine("Не вверный формат cvv");
                 }
                 else break;
-            }
+            
         }
-        
-        BankAccount myBankBakance = new BankAccount(userCvv, userCardNumber);
-        
-        while (( Console.ReadKey().KeyChar) != 'q')
+        userCardNumber = myBank.ReformatCardNumber(userCardNumber);
+        BankAccount myBankBalance = new BankAccount(userCardNumber);
+
+        var attempted = 2;
+        while (!myBankBalance.CheckCvv(userCvv) && attempted > 0)
         {
-            Console.WriteLine("Выберите одну из цифр операций: \r\n 1. Посмотреть баланс.\r\n 2. Пополнить счёт \r\n 3. Снять деньги");
+            Console.WriteLine($"Вы ввелли не правильный cvv, у вас осталось {attempted} попыток!\r\nВведите правильный номер cvv: ");
+            userCvv = Console.ReadLine();
+            attempted--;
+        }
+        if(attempted == 0 && !myBankBalance.CheckCvv(userCvv))
+        {
+            Console.WriteLine("Вы потратили все свои попытки!");
+            return;
+        }
+        while (true)
+        {
+            Console.WriteLine("Выберите одну из цифр операций: \r\n 1. Посмотреть баланс.\r\n 2. Пополнить счёт \r\n 3. Снять деньги \r\n 4. Выйти");
             string cmd = Console.ReadLine();
 
             if (cmd == "1")
             {
-                Console.WriteLine(myBankBakance.GetBalance());
+                Console.WriteLine(myBankBalance.GetBalance());
             }
             else if (cmd == "2")
             {
                 Console.WriteLine("Введите сумму пополненния");
-                var balance = myBankBakance.GetBalance();
-                var addToBalance = Convert.ToInt32(Console.ReadLine());
+                var balance = myBankBalance.GetBalance();
                 
-                while (addToBalance <= 0)
-                {
-                    Console.WriteLine("Не корректная сумма для пополнения ");
-                    addToBalance = Convert.ToInt32(Console.ReadLine());
+                var addToBalance = Console.ReadLine();
+                
+
+                while (!checker(addToBalance) || addToBalance == "0" || string.IsNullOrEmpty(addToBalance)){
+                    Console.WriteLine("Введите корректную сумму пополненния");
+                    addToBalance = Console.ReadLine();
                 }
-                    
                 
-                
-                myBankBakance.SetBalance(balance + addToBalance);
+                myBankBalance.SetBalance(balance + Convert.ToInt32(addToBalance));
             }
             else if (cmd == "3")
             {
                 Console.WriteLine("Введите сумму для снятия");
-                var balance = myBankBakance.GetBalance();
-                var minusToBalance = Convert.ToInt32(Console.ReadLine());
+                var balance = myBankBalance.GetBalance();
+                var minusToBalance = Console.ReadLine();
                 
-                while (minusToBalance <= 0 || balance < minusToBalance)
-                {
-                    Console.WriteLine("Не корректная сумма для пополнения ");
-                    minusToBalance = Convert.ToInt32(Console.ReadLine());
+                 checker = (string x)=> x.All(char.IsDigit);
+
+                while (!checker(minusToBalance) || minusToBalance == "0" || string.IsNullOrEmpty(minusToBalance)){
+                    Console.WriteLine("Введите корректную сумму для снятия");
+                    minusToBalance = Console.ReadLine();
                 }
                 
-                myBankBakance.SetBalance(balance - minusToBalance);
+                myBankBalance.SetBalance(balance - Convert.ToInt32(minusToBalance));
             }
+            else if (cmd == "4")  break;
+            
             else
             {
                 Console.WriteLine("Не вверный формат команды, пожайлуста введите номер операции которую хотите произвести.");
+                continue;
+            }
+            Console.WriteLine("Нажмите 'p' для продолжения или 'q' для завершения");
+            string cmd2 = Console.ReadLine();
+            
+            while(cmd2 != "p" && cmd2 != "q")
+            {
+                Console.WriteLine("Не вверный формат команды. Нажмите 'p' для продолжения или 'q' для завершения");
+                 cmd2 = Console.ReadLine();
+            }
+            if (cmd2 == "q")
+            {
+                break;
             }
         }
+        myBankBalance.SaveData();
 
     }
 }
