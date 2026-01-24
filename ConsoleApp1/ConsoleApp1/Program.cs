@@ -74,12 +74,18 @@ class Program
                 Console.WriteLine("Введите сумму для снятия");
                 var balance = myBankBalance.GetBalance();
                 var minusToBalance = Console.ReadLine();
-                
-                 checker = (string x)=> x.All(char.IsDigit);
 
+                
                 while (!checker(minusToBalance) || minusToBalance == "0" || string.IsNullOrEmpty(minusToBalance)){
                     Console.WriteLine("Введите корректную сумму для снятия");
                     minusToBalance = Console.ReadLine();
+                }
+
+                if (Convert.ToInt32(minusToBalance) > balance)
+                {
+                    Console.WriteLine($"Эта сумма больше чем ваш баланс: {balance}. \r\nВведите сумму поменьше или же пополните счет.");
+                    continue;
+
                 }
                 
                 myBankBalance.SetBalance(balance - Convert.ToInt32(minusToBalance));
