@@ -4,6 +4,8 @@
 Проект демонстрирует основы ООП, работу с файлами и сериализацию данных в формат JSON.
 
 ---
+<img src ="https://github.com/khatszianAli/bank_account_simulator/blob/main/ConsoleApp1/2026-01-2419.06.01-ezgif.com-video-to-gif-converter.gif">
+
 
 ## Описание проекта
 
