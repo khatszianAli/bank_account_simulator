@@ -16,18 +16,18 @@ class Program
             Console.WriteLine("Введите номер карты: ");
             userCardNumber = Console.ReadLine();
             
-            while (string.IsNullOrEmpty(userCardNumber) || !myBank.CheckValidCardNumber(userCardNumber)){ 
+            while (string.IsNullOrEmpty(userCardNumber) || !checker(userCardNumber) || !myBank.CheckValidCardNumber(userCardNumber) ){ 
                 Console.WriteLine("Введите корректный номер карты");
                 userCardNumber = Console.ReadLine();
             }
             
-                Console.WriteLine("Введите номер cvv: ");
-                userCvv = Console.ReadLine();
-                if (!myBank.CheckValidCvv(userCvv))
-                {
-                    Console.WriteLine("Не вверный формат cvv");
-                }
-                else break;
+            Console.WriteLine("Введите номер cvv: ");
+            userCvv = Console.ReadLine();
+            if (!myBank.CheckValidCvv(userCvv))
+            {
+                Console.WriteLine("Не вверный формат cvv");
+            }
+            else break;
             
         }
         userCardNumber = myBank.ReformatCardNumber(userCardNumber);
@@ -67,7 +67,7 @@ class Program
                     addToBalance = Console.ReadLine();
                 }
                 
-                myBankBalance.SetBalance(balance + Convert.ToInt32(addToBalance));
+                myBankBalance.SetBalance(balance + Convert.ToInt64(addToBalance));
             }
             else if (cmd == "3")
             {
@@ -84,11 +84,11 @@ class Program
                 if (Convert.ToInt32(minusToBalance) > balance)
                 {
                     Console.WriteLine($"Эта сумма больше чем ваш баланс: {balance}. \r\nВведите сумму поменьше или же пополните счет.");
-                    continue;
+                    continue; 
 
                 }
                 
-                myBankBalance.SetBalance(balance - Convert.ToInt32(minusToBalance));
+                myBankBalance.SetBalance(balance - Convert.ToInt64(minusToBalance));
             }
             else if (cmd == "4")  break;
             
